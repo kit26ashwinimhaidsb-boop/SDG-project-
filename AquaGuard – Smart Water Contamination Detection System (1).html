@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AquaGuard – Smart Water Contamination Detection System</title>
+<meta name="claude:search" content="A 60-second animated project film for AquaGuard, an IoT water contamination detection system. It plays in the browser with synthesized music, English voice-over and captions: a flooded village, pH, turbidity and TDS sensors, a green, yellow and red dashboard, SMS and app alerts, a community switching to safe water, and an SDG 6 closing card. Blue and white cinematic look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#020b17;--fg:#fff;--ac:#38bdf8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#020b17;--fg:#fff}}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI",Helvetica,Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+#w{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;background:#06203f}
+canvas{width:100%;height:100%;display:block}
+#b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:.9em 2em;border:0;border-radius:999px;background:#fff;color:#0a4d9c;font-size:clamp(14px,2.4vw,28px);font-weight:700;cursor:pointer;box-shadow:0 0 40px #38bdf8}
+#b:focus-visible{outline:4px solid #38bdf8;outline-offset:4px}
+</style></head><body>
+<div id="w"><canvas id="c" width="1920" height="1080"></canvas><button id="b">Play film (sound on)</button></div>
+<script>
+const C=document.getElementById('c'),g=C.getContext('2d'),B=document.getElementById('b');
+const W=1920,H=1080,GR='#22c55e',YE='#facc15',RD='#ef4444',F='"Segoe UI",Helvetica,Arial,sans-serif';
+const lerp=(a,b,x)=>a+(b-a)*Math.max(0,Math.min(1,x));
+function txt(s,x,y,sz,c,al,wt){g.font=(wt||400)+' '+sz+'px '+F;g.fillStyle=c;g.textAlign=al||'left';g.fillText(s,x,y)}
+function rr(x,y,w,h,r,f,s,lw){g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(s){g.lineWidth=lw||2;g.strokeStyle=s;g.stroke()}}
+function lg(y0,y1,a,b){const k=g.createLinearGradient(0,y0,0,y1);k.addColorStop(0,a);k.addColorStop(1,b);return k}
+function house(x,y,s,wall,roof){g.fillStyle=wall;g.fillRect(x,y-110*s,150*s,110*s);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x+150*s,y-100*s,50*s,100*s);g.fillStyle=roof;g.beginPath();g.moveTo(x-12*s,y-110*s);g.lineTo(x+75*s,y-175*s);g.lineTo(x+162*s,y-110*s);g.fill();g.fillStyle='#5b3a24';g.fillRect(x+60*s,y-60*s,34*s,60*s);g.fillStyle='#bcd6ee';g.fillRect(x+16*s,y-86*s,28*s,26*s)}
+function well(x,y,s,c){g.fillStyle=c||'#8d8a83';g.fillRect(x-45*s,y-50*s,90*s,50*s);g.beginPath();g.ellipse(x,y-50*s,45*s,15*s,0,0,7);g.fill();g.fillStyle='#1d2b3a';g.beginPath();g.ellipse(x,y-50*s,34*s,10*s,0,0,7);g.fill();g.fillStyle='#5b3a24';g.fillRect(x-50*s,y-120*s,8*s,72*s);g.fillRect(x+42*s,y-120*s,8*s,72*s);g.fillStyle='#8a3b2e';g.beginPath();g.moveTo(x-64*s,y-118*s);g.lineTo(x,y-155*s);g.lineTo(x+64*s,y-118*s);g.fill()}
+function tank(x,y,s,c){g.fillStyle='#6b7480';g.fillRect(x-48*s,y-70*s,8*s,70*s);g.fillRect(x+40*s,y-70*s,8*s,70*s);g.fillStyle=c;g.fillRect(x-60*s,y-190*s,120*s,120*s);g.beginPath();g.ellipse(x,y-190*s,60*s,18*s,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x-40*s,y-185*s,14*s,110*s)}
+function warn(x,y,u){const a=.6+.4*Math.sin(u*6);g.globalAlpha=a;g.fillStyle=RD;g.beginPath();g.moveTo(x,y-34);g.lineTo(x+32,y+22);g.lineTo(x-32,y+22);g.fill();txt('!',x,y+14,34,'#fff','center',800);g.globalAlpha=1}
+function person(x,y,col,bucket){g.fillStyle='#e8b98f';g.beginPath();g.arc(x,y-70,13,0,7);g.fill();rr(x-14,y-56,28,46,8,col);g.fillStyle='#2a3b55';g.fillRect(x-12,y-12,10,26);g.fillRect(x+2,y-12,10,26);if(bucket){rr(x+16,y-30,20,22,4,'#38bdf8')}}
+function pill(x,y,w,t,c,on){g.globalAlpha=on?1:.35;rr(x,y,w,64,32,c);txt(t,x+w/2,y+42,28,'#06203f','center',700);g.globalAlpha=1}
+function gauge(cx,cy,r,fr,col,val,unit,lab){g.lineWidth=26;g.lineCap='round';g.strokeStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(cx,cy,r,Math.PI*.8,Math.PI*2.2);g.stroke();g.strokeStyle=col;g.beginPath();g.arc(cx,cy,r,Math.PI*.8,Math.PI*(.8+1.4*Math.min(1,fr)));g.stroke();txt(val,cx,cy+20,76,'#fff','center',700);txt(unit,cx,cy+66,28,'#9ec5ee','center');txt(lab,cx,cy+r+90,36,'#fff','center',600)}
+function waves(x,y,u,n,col){for(let i=0;i<n;i++){const p=((u*.5+i/n)%1);g.globalAlpha=1-p;g.strokeStyle=col;g.lineWidth=5;g.beginPath();g.arc(x,y,20+p*260,0,7);g.stroke()}g.globalAlpha=1}
+
+function s1(u){g.fillStyle=lg(0,700,'#4d5f73','#a9b8c6');g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(60,70,85,.7)';for(let i=0;i<7;i++){g.beginPath();g.ellipse(150+i*300-u*12,110+(i%3)*50,200,60,0,0,7);g.fill()}
+ g.fillStyle='#55664a';g.fillRect(0,620,W,460);const o=-u*8;
+ house(200+o,640,1.3,'#d9d2c3','#8a3b2e');house(560+o,660,1,'#cdbfa5','#6e4a35');house(1560+o,650,1.2,'#e2dccd','#8a3b2e');
+ well(980+o,680,1.2);g.fillStyle='#777';g.fillRect(800+o,560,12,120);g.fillRect(780+o,552,60,14);tank(1280+o,690,1.1,'#cfd8e0');
+ const wl=800-u*13;g.fillStyle='rgba(125,95,55,.88)';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=20)g.lineTo(x,wl+Math.sin(x/70+u*2)*8);g.lineTo(W,H);g.fill();
+ g.strokeStyle='rgba(200,215,230,.5)';g.lineWidth=2;for(let i=0;i<140;i++){const x=(i*97)%W,y=(i*53+u*1100)%H;g.beginPath();g.moveTo(x,y);g.lineTo(x-8,y+34);g.stroke()}
+ if(u>3){warn(980+o,540,u);warn(806+o,530,u);warn(1280+o,470,u);txt('Well',980+o,730,30,'#fff','center',600);txt('Borewell',806+o,610,30,'#fff','center',600);txt('Storage tank',1280+o,730,30,'#fff','center',600)}
+ if(u<5){g.globalAlpha=Math.min(1,u)*Math.min(1,5-u);txt('AquaGuard',W/2,180,96,'#fff','center',700);txt('Smart Water Contamination Detection System',W/2,240,40,'#d6e8fb','center');g.globalAlpha=1}}
+
+function s2(u){g.fillStyle=lg(0,H,'#04152b','#0a3a73');g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(56,189,248,.18)';g.lineWidth=1.5;for(let i=-12;i<=12;i++){g.beginPath();g.moveTo(W/2+i*40,520);g.lineTo(W/2+i*190,H);g.stroke()}for(let i=0;i<8;i++){const y=520+Math.pow(i/8,2)*560;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ rr(560,620,800,340,30,lg(620,960,'rgba(56,189,248,.55)','rgba(10,77,156,.8)'),'#7dd3fc',3);
+ g.save();g.translate(960,0);g.transform(1,0,Math.sin(u*.7)*.06,1,0,0);
+ for(let i=0;i<3;i++){const x=-100+i*100,c=['#a78bfa','#facc15','#34d399'][i];rr(x-9,440,18,330,9,'#e5eef8');g.fillStyle=c;g.beginPath();g.arc(x,770,18,0,7);g.fill();g.globalAlpha=.5*(1-(u*.8+i/3)%1);g.strokeStyle=c;g.lineWidth=4;g.beginPath();g.arc(x,770,18+((u*.8+i/3)%1)*70,0,7);g.stroke();g.globalAlpha=1}
+ rr(-170,210,340,240,34,lg(210,450,'#ffffff','#bcd2ea'),'#7dd3fc',3);rr(-140,240,280,150,18,'#06203f');
+ g.strokeStyle='#38bdf8';g.lineWidth=4;g.beginPath();for(let x=-120;x<=120;x+=6){const y=330+Math.sin(x/16+u*5)*22;x==-120?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();
+ txt('LIVE',-120,272,22,GR,'left',700);g.fillStyle=GR;g.beginPath();g.arc(120,412,9,0,7);g.fill();
+ g.fillStyle='#bcd2ea';g.fillRect(-4,140,8,72);g.beginPath();g.arc(0,134,10,0,7);g.fill();g.restore();
+ waves(960,134,u,3,'#38bdf8');
+ const L=[['pH',(7.2+Math.sin(u*2)*.05).toFixed(2),'#a78bfa',-420],['Turbidity',(2+Math.sin(u*3)*.3).toFixed(1)+' NTU','#facc15',0],['TDS',Math.round(180+Math.sin(u*2.5)*6)+' ppm','#34d399',420]];
+ L.forEach((l,i)=>{if(u>2+i*1.5){g.globalAlpha=Math.min(1,u-2-i*1.5);const x=960+l[3]*1.35+(i==1?0:0),y=i==1?600:520;txt(l[0],x,y-50,40,'#fff','center',700);txt(l[1],x,y,36,l[2],'center',700);g.globalAlpha=1}});
+ for(let i=0;i<14;i++){const x=640+(i*53)%640,y=940-((u*70+i*61)%300);g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(x,y,3+i%4,0,7);g.fill()}
+ txt('Real-time IoT water quality sensing',W/2,1000,36,'#d6e8fb','center')}
+
+function ramp(a,b,c,u){const n=Math.sin(u*3)*.01*b;return (u<3.5?a:u<4.5?lerp(a,b,u-3.5):u<7.5?b:u<8.5?lerp(b,c,u-7.5):c)+n}
+function s3(u){const st=u<4?0:u<8?1:2,col=[GR,YE,RD][st];g.fillStyle=lg(0,H,'#04152b','#08305f');g.fillRect(0,0,W,H);
+ if(st==2){g.globalAlpha=.08+.08*Math.sin(u*10);g.fillStyle=RD;g.fillRect(0,0,W,H);g.globalAlpha=1}
+ rr(120,90,1680,900,36,'rgba(255,255,255,.06)',st==2?RD:'#38bdf8',3);
+ txt('AquaGuard Dashboard',180,170,48,'#fff','left',700);txt('Village Well 3 · live',180,215,28,'#9ec5ee');
+ rr(1380,120,360,70,35,col);txt(['NORMAL','CAUTION','RISK ALERT'][st],1560,168,34,'#06203f','center',800);
+ const ph=ramp(7.2,6.4,5.1,u),nt=ramp(2,7,16,u),td=ramp(180,520,980,u);
+ gauge(440,530,170,ph/14,col,ph.toFixed(1),'pH','pH');gauge(960,530,170,nt/20,col,nt.toFixed(1),'NTU','Turbidity');gauge(1480,530,170,td/1200,col,Math.round(td),'ppm','TDS');
+ g.strokeStyle=col;g.lineWidth=5;g.beginPath();for(let i=0;i<=120;i++){const k=u*i/120,v=ramp(180,520,980,k)/1200;const x=200+i*13,y=900-v*150;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+ pill(240,930,330,'Green · Normal',GR,st==0);pill(780,930,330,'Yellow · Caution',YE,st==1);pill(1260,930,470,'Red · Potential contamination risk',RD,st==2)}
+
+function s4(u){g.fillStyle=lg(0,H,'#04152b','#0a3a73');g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(56,189,248,.08)';rr(100,160,900,760,30,'rgba(56,189,248,.07)','#38bdf8',2);txt('Village alert network',140,215,34,'#fff','left',700);
+ const hs=[[240,420],[760,380],[330,780],[800,760]];waves(560,580,u,4,RD);
+ hs.forEach((h,i)=>{if(u>.5+i*.4){g.strokeStyle='rgba(239,68,68,.6)';g.lineWidth=3;g.setLineDash([10,10]);g.beginPath();g.moveTo(560,580);g.lineTo(h[0]+40,h[1]);g.stroke();g.setLineDash([])}house(h[0],h[1]+60,.5,'#e2dccd','#8a3b2e');if(u>1+i*.5){g.fillStyle=RD;g.beginPath();g.arc(h[0]+75,h[1]-70,14,0,7);g.fill();txt('!',h[0]+75,h[1]-63,20,'#fff','center',800)}});
+ rr(500,540,120,80,18,'#fff','#38bdf8',3);g.fillStyle=RD;g.beginPath();g.arc(560,580,12,0,7);g.fill();
+ rr(1240,110,420,860,56,'#0b1424','#9ec5ee',6);rr(1262,150,376,780,34,'#102a4c');
+ txt('9:41',1450,205,28,'#fff','center',600);
+ if(u>1){const s=Math.min(1,(u-1)*2);g.globalAlpha=s;rr(1280,260+(1-s)*40,300,230,24,'#fff');txt('Messages · now',1300,300,22,'#4b6a8d');['AquaGuard ALERT:','Well 3 water is unsafe.','Do not drink. Use','Tank B. Test pending.'].forEach((l,i)=>txt(l,1300,345+i*36,28,i?'#06203f':RD,'left',i?500:800));g.globalAlpha=1}
+ if(u>3){const s=Math.min(1,(u-3)*2);g.globalAlpha=s;rr(1280,520+(1-s)*40,300,250,24,'#ef4444');txt('AquaGuard app',1300,562,22,'#ffe4e4');txt('Red alert',1300,614,44,'#fff','left',800);txt('Potential contamination',1300,660,26,'#fff');txt('pH 5.1 · 16 NTU · 980 ppm',1300,704,24,'#ffe4e4');txt('Tap for safe sources',1300,745,24,'#fff','left',700);g.globalAlpha=1}
+ if(u>6){rr(1280,800,300,80,24,GR);txt('Safe source: Tank B',1430,851,28,'#06203f','center',800)}}
+
+function s5(u){g.fillStyle=lg(0,650,'#7cc4f0','#dff1fc');g.fillRect(0,0,W,H);g.fillStyle='#fff';[300,900,1500].forEach((x,i)=>{g.beginPath();g.ellipse(x+Math.sin(u/3+i)*40,150+i*30,170,45,0,0,7);g.fill()});
+ g.fillStyle='#6a9a5a';g.fillRect(0,700,W,380);house(120,760,1.2,'#e8e2d2','#2f6fb0');house(520,780,1,'#d8d0bd','#2f6fb0');
+ well(980,800,1.2,'#9aa0a8');rr(900,830,160,50,10,RD);txt('UNSAFE',980,865,30,'#fff','center',800);
+ tank(1500,800,1.2,'#e6f3fc');rr(1400,830,200,50,10,GR);txt('SAFE · Tank B',1500,865,28,'#06203f','center',800);
+ for(let i=0;i<5;i++){const k=Math.max(0,Math.min(1,(u-1.5-i*.5)/4));person(lerp(260+i*60,1380+i*30,k),900+(i%2)*40,['#e35d5b','#f0a93b','#2f6fb0','#7b5fc9','#2fa58a'][i],k>0)}
+ person(900,900,'#fff',false);rr(850,905,40,26,5,'#06203f');txt('Technician',900,960,24,'#06203f','center',600);
+ if(u>2){const a=Math.min(1,u-2);g.globalAlpha=a;rr(120,300,520,76,38,'#fff','#2f6fb0',3);txt('Switched to safe water source',380,350,30,'#0a4d9c','center',700);g.globalAlpha=1}
+ if(u>5){const a=Math.min(1,u-5);g.globalAlpha=a;rr(120,400,520,76,38,'#fff','#2f6fb0',3);txt('Water testing arranged',380,450,30,'#0a4d9c','center',700);g.globalAlpha=1}
+ if(u>8){const a=Math.min(1,u-8);g.globalAlpha=a;rr(1180,300,560,90,45,GR);txt('Community protected',1460,360,38,'#06203f','center',800);g.globalAlpha=1}}
+
+function drop(x,y,s){g.beginPath();g.moveTo(x,y-90*s);g.bezierCurveTo(x+80*s,y-10*s,x+70*s,y+80*s,x,y+80*s);g.bezierCurveTo(x-70*s,y+80*s,x-80*s,y-10*s,x,y-90*s);g.closePath()}
+function s6(u){g.fillStyle=lg(0,H,'#04152b','#0a4d9c');g.fillRect(0,0,W,H);
+ const a=Math.min(1,u/1.5);g.globalAlpha=a;g.fillStyle=lg(330,500,'#7dd3fc','#ffffff');drop(960,380,1.4);g.fill();
+ g.strokeStyle='#0a4d9c';g.lineWidth=12;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(905,400);g.lineTo(950,445);g.lineTo(1030,345);g.stroke();
+ txt('AquaGuard',960,640,130,'#fff','center',700);
+ g.globalAlpha=Math.max(0,Math.min(1,(u-1.5)/1.5));txt('Detect Potential Risks. Alert Communities. Protect Public Health.',960,740,46,'#bfe3fb','center',500);
+ g.globalAlpha=Math.max(0,Math.min(1,(u-3.5)/1.5));rr(1560,780,230,230,14,'#26BDE2');txt('6',1630,940,150,'#fff','center',800);txt('CLEAN WATER',1675,865,26,'#fff','center',800);txt('AND SANITATION',1675,895,22,'#fff','center',700);
+ txt('Supporting UN SDG 6',1675,1040,26,'#fff','center',600);g.globalAlpha=1}
+
+const SC=[[0,10,s1],[10,20,s2],[20,32,s3],[32,42,s4],[42,52,s5],[52,60,s6]];
+const CAP=[[0,5,'When floods strike, village water sources are at risk.'],[5,10,'Wells, borewells and tanks can become contaminated.'],[10.5,16,'Meet AquaGuard: an IoT device with pH, turbidity and TDS sensors.'],[16,20,'It measures water quality in real time.'],[20.5,24,'Live readings flow to a smart dashboard.'],[24,28,'Green is normal. Yellow means caution.'],[28,32,'Red signals potential contamination risk.'],[32.5,37,'Abnormal readings trigger instant SMS and app alerts.'],[37,42,'Every resident is warned within seconds.'],[42.5,47,'The community switches to a safe water source,'],[47,52,'and arranges water testing.'],[52.5,60,'AquaGuard. Detect potential risks. Alert communities. Protect public health.']];
+const BEEP=[28,33.2,35.2];
+let t0=0,playing=false,spoken=-1,prevT=0,AC=null,mg=null,lastB=-1;
+function tone(f,s,d,ty,v){const o=AC.createOscillator(),n=AC.createGain();o.type=ty;o.frequency.value=f;n.gain.setValueAtTime(0,s);n.gain.linearRampToValueAtTime(v,s+.05);n.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(n);n.connect(mg);o.start(s);o.stop(s+d+.1)}
+const CH=[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]];
+function music(t){const b=Math.floor(t*2);if(b===lastB)return;lastB=b;const ch=CH[Math.floor(b/8)%4],n=AC.currentTime;try{if(b%8===0)ch.forEach(f=>{tone(f,n,4,'sine',.07);tone(f/2,n,4,'triangle',.05)});tone(ch[b%3]*2,n,.6,'triangle',.05);if(t>20&&b%2===0)tone(55,n,.25,'sine',.14)}catch(e){}}
+function say(i){try{const u=new SpeechSynthesisUtterance(CAP[i][2].replace('IoT','I o T').replace('TDS','T D S').replace(/SMS/g,'S M S').replace('pH','P H'));u.lang='en-US';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function frame(){if(!playing)return;let t=(performance.now()-t0)/1000;if(t>=60)t=59.99;
+ g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);
+ SC.forEach(([a,b,f])=>{if(t>=a&&t<b){const u=t-a,d=b-a,al=Math.min(1,u/.7,(d-u)/.7);g.save();g.globalAlpha=Math.max(0,al);g.globalCompositeOperation='source-over';
+  f(u);g.restore();g.globalAlpha=1;if(al<1){g.fillStyle='rgba(0,0,0,'+(1-al)+')';g.fillRect(0,0,W,H)}}});
+ CAP.forEach((c,i)=>{if(t>=c[0]&&t<c[1]){rr(W/2-760,950,1520,84,16,'rgba(2,11,23,.72)');txt(c[2],W/2,1006,36,'#fff','center',500);if(spoken<i){spoken=i;say(i)}}});
+ BEEP.forEach(b=>{if(prevT<b&&t>=b&&AC)try{tone(880,AC.currentTime,.25,'square',.06);tone(880,AC.currentTime+.35,.25,'square',.06)}catch(e){}});
+ prevT=t;if(AC)music(t);
+ g.fillStyle='rgba(56,189,248,.9)';g.fillRect(0,H-6,W*t/60,6);
+ if(t>=59.9){playing=false;B.textContent='Replay';B.style.display='block';return}
+ requestAnimationFrame(frame)}
+B.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}
+ try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.9;mg.connect(AC.destination)}AC.resume()}catch(e){}
+ spoken=-1;prevT=0;lastB=-1;t0=performance.now();playing=true;B.style.display='none';requestAnimationFrame(frame)};
+s1(0);
+</script></body></html>
