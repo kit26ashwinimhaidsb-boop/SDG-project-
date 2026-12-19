@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AquaGuard Prototype</title>
+<style>
+:root{--bg:#f4f8fb;--card:#fff;--tx:#12263a;--mu:#5b6f82;--bd:#dbe5ee;--ok:#1b9e5a;--wa:#e0900b;--da:#d63b3b;--ac:#0b6fb8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a26;--card:#15283a;--tx:#e8f1f8;--mu:#93a9bc;--bd:#264058;--ok:#3ccf85;--wa:#f2b13c;--da:#ff6b6b;--ac:#5bb4f0}}
+:root[data-theme="dark"]{--bg:#0d1a26;--card:#15283a;--tx:#e8f1f8;--mu:#93a9bc;--bd:#264058;--ok:#3ccf85;--wa:#f2b13c;--da:#ff6b6b;--ac:#5bb4f0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 0}.sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 12px;cursor:pointer}
+button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#status{border-radius:14px;padding:16px;color:#fff;margin-bottom:12px;transition:background .3s}
+#status h2{margin:0;font-size:22px}#status p{margin:6px 0 0;font-size:14px}
+.row{margin:12px 0 4px;display:flex;justify-content:space-between;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.lab{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+#log{max-height:150px;overflow:auto;font-size:13px}#log div{padding:5px 0;border-bottom:1px solid var(--bd)}
+.d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.note{font-size:12.5px;color:var(--mu)}
+svg{width:100%;height:90px;display:block}
+.tog{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.badge{display:inline-block;background:var(--ac);color:#fff;border-radius:999px;font-size:11px;padding:3px 10px;margin:0 0 8px;letter-spacing:.03em}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.step{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 4px;text-align:center;font-size:11.5px;color:var(--mu)}
+.step b{display:block;color:var(--tx);font-size:13px}
+details.card summary{cursor:pointer;font-weight:600}
+details.card ul{margin:8px 0 0;padding-left:18px}
+#act{margin:0 0 12px;padding-left:18px}#act li{margin-bottom:4px}
+#sms{background:var(--bg);border:1px dashed var(--bd);border-radius:10px;padding:10px;font-size:13px}
+.wrap{overflow-x:auto}table.t{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.t th,.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{border:1px solid var(--bd);border-radius:999px;padding:4px 10px;font-size:12.5px}
+</style></head><body><main>
+<h1>💧 AquaGuard</h1>
+<p class="sub">Flood-related drinking water contamination detection · prototype<br>Detect potential risks. Alert communities. Protect public health.</p>
+<span class="badge">SDG 6 · CLEAN WATER &amp; SANITATION</span>
+<div class="steps"><div class="step"><b>1 Sample</b>Monitor a source</div><div class="step"><b>2 Measure</b>pH, turbidity, TDS</div><div class="step"><b>3 Analyze</b>Compare thresholds</div><div class="step"><b>4 Alert</b>Warn the community</div></div>
+
+<div class="card"><p class="lab">Water source</p>
+<div class="tabs" id="src"></div></div>
+
+<div id="status"><h2 id="st">—</h2><p id="sm"></p></div>
+<div class="card"><p class="lab">What to do now</p><ul id="act"></ul><p class="lab">Community alert preview (SMS / app)</p><div id="sms"></div></div>
+
+<div class="card"><p class="lab">Simulated sensor readings</p>
+<div class="row"><span>pH</span><span id="phv"></span></div>
+<input id="ph" type="range" min="3" max="11" step="0.1">
+<div class="row"><span>Turbidity (NTU)</span><span id="tuv"></span></div>
+<input id="tu" type="range" min="0" max="50" step="0.5">
+<div class="row"><span>TDS (mg/L) <span class="note">· future sensor</span></span><span id="tdv"></span></div>
+<input id="td" type="range" min="50" max="3000" step="10">
+<p class="lab" style="margin-top:14px">Scenarios</p>
+<div class="tabs"><button data-s="n">Normal</button><button data-s="f">Flood runoff</button><button data-s="a">Acidic</button><button data-s="s">Sewage-like</button></div>
+<label class="tog"><input type="checkbox" id="live"> Live sensor feed (random drift)</label>
+</div>
+
+<div class="card"><p class="lab">Turbidity trend (last 30 readings)</p><svg id="chart" viewBox="0 0 300 90" preserveAspectRatio="none"></svg>
+<p class="note">Thresholds: pH normal 6.5–8.5, danger below 6.0 or above 9.0. Turbidity caution above 5 NTU, danger above 10 NTU. TDS caution above 500 mg/L, danger above 2,000 mg/L. These are typical drinking-water reference values; always check your local standard (for example WHO or BIS IS 10500).</p></div>
+
+<div class="card"><p class="lab">Alert log</p><div id="log"><div class="note">No alerts yet.</div></div></div>
+
+<details class="card"><summary>Why floodwater safety matters</summary><ul><li><b>Sources at risk:</b> wells, borewells, storage tanks and local supply points can be exposed to floodwater.</li><li><b>Contamination can hide:</b> sewage, chemicals and other pollutants may not change how water looks. Clear water is not proof of safe water.</li><li><b>People need timely warnings:</b> communities need clear information on when to avoid water and get it tested.</li><li><b>Extra context:</b> floods can overflow septic tanks and latrines, wash in fertiliser and pesticide runoff, and submerge wellheads. Waterborne illnesses linked to unsafe water include diarrhoeal disease, cholera, typhoid, hepatitis A and leptospirosis.</li></ul><div class="chips"><span>Flood exposure</span><span>Hidden risk</span><span>Delayed warning</span></div></details>
+<details class="card"><summary>Project objectives</summary><ul><li><b>Monitor:</b> collect readings from selected water-quality sensors.</li><li><b>Identify:</b> flag unusual readings that may indicate a change in water quality.</li><li><b>Notify:</b> show a clear warning when readings need attention.</li><li><b>Support action:</b> encourage people to avoid uncertain water and arrange suitable testing.</li></ul></details>
+<details class="card"><summary>What each sensor can and can’t tell</summary><div class="wrap"><table class="t"><tr><th>Sensor</th><th>Signals</th><th>Limits</th></tr><tr><td>pH</td><td>Acidic or alkaline shifts, possible chemical inflow; affects disinfection</td><td>No direct health guideline; can’t see germs</td></tr><tr><td>Turbidity</td><td>Mud, silt and runoff; particles can shield microbes from disinfectant</td><td>Low turbidity can still be unsafe</td></tr><tr><td>TDS</td><td>Dissolved salts or minerals, possible saline or waste inflow</td><td>Doesn’t identify what the dissolved matter is</td></tr><tr><td colspan="3"><b>Not detected by these sensors:</b> bacteria (E. coli), viruses, parasites, nitrate, pesticides, heavy metals. Lab testing is needed.</td></tr></table></div></details>
+<details class="card"><summary>Hardware and software components</summary><ul><li><b>Hardware:</b> pH sensor, turbidity sensor, ESP32 or Arduino-compatible controller, display or dashboard.</li><li><b>Software:</b> threshold-based analysis, dashboard, optional IoT notifications.</li><li><b>Possible extra sensors:</b> temperature, conductivity, ORP, free chlorine, nitrate, and a water-level sensor to detect a flooded wellhead.</li><li><b>Practical tips:</b> calibrate pH probes with buffer solutions, clean the turbidity sensor regularly, and use a solar or battery backup for flood periods.</li></ul></details>
+<details class="card"><summary>Phased roadmap</summary><ul><li><b>Phase 1:</b> sensors + thresholds + local display (this prototype).</li><li><b>Phase 2:</b> ESP32 Wi-Fi, cloud dashboard, SMS or app alerts, a map of monitored sources.</li><li><b>Phase 3:</b> validated datasets, extra sensors and a carefully tested ML anomaly model, only once enough suitable data exists.</li></ul><p class="note">Start with reliable measurements and clear alerts; add AI later.</p></details>
+<details class="card"><summary>Expected impact</summary><div class="chips"><span>Earlier awareness</span><span>Clear communication</span><span>Better response</span><span>Community benefit</span></div><p class="note">Supports SDG 6 (safe drinking water and water quality) by helping flood-affected residents and local responders act sooner.</p></details>
+<p class="note">⚠️ Safety note: pH and turbidity sensors can’t detect every pathogen or chemical. An alert shows a potential risk only, and a “normal” reading is not proof of safe water. Use laboratory or approved testing before drinking.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const SRC=["Well","Borewell","Storage tank"];
+const SC={n:[7.2,1,250],f:[7.4,14,420],a:[5.2,2.5,380],s:[6.4,22,900]};
+let cur=0,hist=SRC.map(()=>[]),vals=SRC.map(()=>[7.2,1,250]),last=SRC.map(()=>"ok");
+const ph=$("ph"),tu=$("tu"),td=$("td");
+SRC.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>{cur=i;render()};$("src").appendChild(b)});
+function level(p,t){const d=vals[cur][2];
+ if(p<6||p>9||t>10||d>2000)return"da";
+ if(p<6.5||p>8.5||t>5||d>500)return"wa";return"ok"}
+const MSG={ok:["Readings look normal","No unusual values detected. Continue routine checks; this is not a guarantee of safety."],
+wa:["Check water quality","Some readings are outside the expected range. Avoid drinking until it has been tested."],
+da:["Avoid this water","Readings are strongly abnormal. Do not drink or cook with it; arrange approved testing."]};
+const COL={ok:"var(--ok)",wa:"var(--wa)",da:"var(--da)"};
+const ACT={ok:["Keep routine monitoring and recalibrate sensors on schedule.","Keep wells and tanks covered and the area around them clean.","After any flood, still arrange an approved lab test; normal readings don’t prove safety."],
+wa:["Don’t drink it until it has been tested.","Use bottled or treated water in the meantime.","Boiling for 1 minute (3 minutes above 2,000 m) kills most germs but does not remove chemicals.","Book a coliform/E. coli test with a lab or health office."],
+da:["Do not drink, cook with, or brush teeth with this water.","Switch to a safe alternative supply.","Report it to the local health or water authority.","Disinfect and flush the source only under guidance, then re-test before reuse."]};
+const SMS={ok:"AquaGuard: {s} readings look normal. Monitoring continues.",wa:"AquaGuard ALERT: {s} needs checking. Avoid drinking until tested.",da:"AquaGuard WARNING: {s} water may be unsafe. Do not use for drinking; contact local health authority."};
+function push(){const[p,t]=vals[cur];const h=hist[cur];h.push(t);if(h.length>30)h.shift();
+ const l=level(p,t);
+ if(l!==last[cur]){if(l!=="ok"||last[cur]!=="ok"){
+  const lg=$("log");if(lg.querySelector(".note"))lg.innerHTML="";
+  const d=document.createElement("div");
+  d.innerHTML=`<span class="d" style="background:${COL[l]}"></span><b>${SRC[cur]}</b>: ${MSG[l][0]} (pH ${p.toFixed(1)}, ${t.toFixed(1)} NTU) · ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})}`;
+  lg.prepend(d)}last[cur]=l}}
+function render(){
+ const[p,t,d]=vals[cur];ph.value=p;tu.value=t;td.value=d;$("tdv").textContent=Math.round(d);
+ $("phv").textContent=p.toFixed(1);$("tuv").textContent=t.toFixed(1);
+ const l=level(p,t);$("status").style.background=COL[l];
+ $("st").textContent=MSG[l][0];$("sm").textContent=MSG[l][1];
+ $("act").innerHTML=ACT[l].map(x=>"<li>"+x+"</li>").join("");$("sms").textContent=SMS[l].replace("{s}",SRC[cur]);
+ [...$("src").children].forEach((b,i)=>b.classList.toggle("on",i===cur));
+ const h=hist[cur],mx=Math.max(15,...h);
+ const pts=h.map((v,i)=>`${(i/Math.max(h.length-1,1))*300},${88-(v/mx)*84}`).join(" ");
+ const y5=88-(5/mx)*84,y10=88-(10/mx)*84;
+ $("chart").innerHTML=`<line x1="0" x2="300" y1="${y5}" y2="${y5}" stroke="#e0900b" stroke-dasharray="4" vector-effect="non-scaling-stroke"/><line x1="0" x2="300" y1="${y10}" y2="${y10}" stroke="#d63b3b" stroke-dasharray="4" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="#0b6fb8" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`}
+function set(p,t,d){vals[cur]=[p,t,d===undefined?vals[cur][2]:d];push();render()}
+ph.oninput=()=>set(+ph.value,vals[cur][1]);
+tu.oninput=()=>set(vals[cur][0],+tu.value);
+td.oninput=()=>set(vals[cur][0],vals[cur][1],+td.value);
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>set(...SC[b.dataset.s]));
+setInterval(()=>{if(!$("live").checked)return;
+ let[p,t]=vals[cur];p=Math.min(11,Math.max(3,p+(Math.random()-.5)*.4));t=Math.min(50,Math.max(0,t+(Math.random()-.45)*2));set(p,t,Math.min(3000,Math.max(50,vals[cur][2]+(Math.random()-.45)*40)))},1500);
+for(let i=0;i<SRC.length;i++){cur=i;for(let k=0;k<12;k++)hist[i].push(0.8+Math.random()*0.6)}
+cur=0;render();
+</script></body></html>
